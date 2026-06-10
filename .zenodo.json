@@ -1,0 +1,29 @@
+{
+  "title": "lp-er-lunar-potential",
+  "upload_type": "software",
+  "description": "Manuscript source, final figures, and figure-regeneration scripts for spacecraft-relative lunar surface-potential inference from Lunar Prospector Electron Reflectometer observations.",
+  "creators": [
+    {
+      "name": "Gemechu, Alazar Teka"
+    },
+    {
+      "name": "Kim, Hyun Jung"
+    }
+  ],
+  "license": "MIT",
+  "version": "1.0.0",
+  "keywords": [
+    "Lunar Prospector",
+    "Electron Reflectometer",
+    "lunar surface charging",
+    "spacecraft potential",
+    "loss cone inversion",
+    "identifiability"
+  ],
+  "related_identifiers": [
+    {
+      "relation": "isSupplementTo",
+      "identifier": "Identifiability and Sampling Limits on Spacecraft-Relative Lunar Surface Potential from Lunar Prospector Electron Reflectometer Observations"
+    }
+  ]
+}

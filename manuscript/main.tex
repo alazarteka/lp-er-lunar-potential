@@ -1,0 +1,364 @@
+\documentclass{agujournal2025}
+
+\journalname{Journal of Geophysical Research: Space Physics}
+
+\title{Identifiability and Sampling Limits on Spacecraft-Relative Lunar Surface Potential from Lunar Prospector Electron Reflectometer Observations}
+\authors{
+  Alazar Teka Gemechu\affil{1},
+  Hyun Jung Kim\affil{1}
+}
+\affiliation{1}{Korea Advanced Institute of Science and Technology (KAIST), Daejeon, Republic of Korea}
+\correspondingauthor{Hyun Jung Kim}{hyunjung.kim1@kaist.ac.kr}
+\authorrunninghead{Gemechu and Kim}
+\titlerunninghead{Spacecraft-Relative Lunar Surface Potential}
+\keypoints{
+  A U-width gate separates well-constrained Lunar Prospector voltage fits from finite but weakly constrained solutions.
+}{
+  The screened archive supports along-track spacecraft-relative lunar surface-potential estimates, not absolute potentials.
+}{
+  Lunar Prospector's narrow daily longitude coverage underconstrains global voltage reconstruction.
+}
+\keywords{lunar surface charging; Lunar Prospector; electron reflectometer; loss cone inversion; spacecraft potential; identifiability; inverse problems}
+\graphicspath{{figures/recovered/}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  We reassess spacecraft-relative lunar surface-potential inference from the Lunar Prospector Electron Reflectometer archive using a workflow designed to separate numerical convergence from physical constraint. We evaluate and fit a loss-cone forward model following existing approaches to analyzing the data. Fit acceptance is based on a normalized masked-misfit objective, and reportable retrievals are further restricted by a U-width identifiability diagnostic derived from the near-optimal solution set. We report the fitted voltage as spacecraft-relative potential, using $U_{\mathrm{spacecraft}}=\SI{0}{V}$ as the reference rather than applying an unstable mission-wide spacecraft-potential correction. About 60\% of fitted LP ER measurements pass the identifiability gate. By distinguishing numerical convergence from empirical voltage identifiability, this work provides a screened LP ER product for comparative lunar-charging studies while defining the observational boundary beyond which absolute surface-potential mapping is not supported by the archive.
+
+  \begin{plainlanguagesummary}
+    Lunar charging matters because electric fields near the Moon can move dust, affect instruments, and create electrical hazards for future missions. We tested whether measurements from the Lunar Prospector Electron Reflectometer can estimate how strongly the surface was charged relative to the spacecraft along the spacecraft path. The method works best when the data clearly constrain that relative voltage. What did not work was building a reliable correction for spacecraft potential across the full mission or a global map of absolute surface voltage through time. The spacecraft sampled only narrow longitude bands each day, leaving large gaps that no fitting method could fill. The practical result is a screened dataset that can compare stronger and weaker charging environments, but not a complete global voltage map.
+  \end{plainlanguagesummary}
+\end{abstract}
+
+\printkeywords
+
+\section{Introduction}
+
+Lunar surface charging is a long-standing problem in airless-body plasma physics. Photoemission, plasma electron collection, ion collection, and secondary electron emission all contribute to the surface current balance, with strong dependence on illumination, magnetic topology, and ambient plasma state \cite{whipple1981,horanyi1996,manka1973,feuerbacher1972}. Apollo-era measurements showed that lunar surface potentials can become substantial in situ \cite{fenner1973,freeman1975}, and later lunar-charging studies connected those potentials to dust motion, charging hazards, and magnetic-anomaly environments \cite{stubbs2006,stubbs2007}. The central observational problem is therefore not whether lunar charging exists, but which voltage-related quantities can be inferred robustly from orbital measurements.
+
+Lunar Prospector Electron Reflectometer (LP ER) data provide one of the few large-scale observational routes into that problem. The calibrated LP ER archive gives pitch-angle-resolved electron flux over a broad energy range, together with magnetic-field and viewing geometry needed for loss-cone analysis \cite{Mitchell2024_LP_ER_3DELEFLUX,halekas2008,stubbs2005}. These measurements are indirect: LP ER does not measure surface potential pointwise at the regolith. It measures electron distributions at spacecraft altitude, from which surface-minus-spacecraft potential effects must be inferred.
+
+Prior LP studies established the loss-cone basis for surface-potential inference and demonstrated that the archive contains charging information \cite{halekas2008,stubbs2005}. The remaining question addressed here is narrower: after numerical fitting across the archive, which outputs are observationally supported by the spectra themselves? This matters because orbital electron data can produce finite optimizer solutions in regimes where the objective surface is broad, nearly flat, or sensitive to an unobservable spacecraft-potential correction. This indicates the need for an explicit separation between convergence and identifiability.
+
+This study treats that separation as the main methodological requirement. The U-width diagnostic measures how wide the near-optimal voltage set remains after global sampling. It is used here as an empirical identifiability gate rather than as a formal confidence interval. Applying that gate asks a practical inverse-problem question: does a spectrum constrain a spacecraft-relative voltage tightly enough to report it quantitatively, or did the optimizer merely return one admissible value from a broad solution set?
+
+One motivation for this analysis was to determine whether LP ER data could provide useful environmental context for lunar electrostatic power generation (L-ESPG) concepts. Large electric fields and potential differences can affect dust transport, contamination, adhesion, discharge risk, and future instrument operations \cite{stubbs2006,stubbs2007,choi2023espg}. The screened LP ER archive can support regional charging-environment screening and prioritization for future in-situ validation. It does not by itself predict harvestable power, device-scale yield, or local electric-field gradients.
+
+We use the calibrated LP ER flux archive, with geometry and illumination context derived from SPICE-based transforms \cite{Mitchell2024_LP_ER_3DELEFLUX,Acton1996_NAIF_SPICE,Annex2020_SpiceyPy}. Each fit uses one 15-row sweep, corresponding to a full pass over the measured energy levels. We normalize each energy row against incident-side flux, fit a loss-cone model, and apply normalized masked-misfit and U-width screening before reporting a voltage. The reported quantity is the spacecraft-relative potential $U_{\mathrm{rel}} = U_{\mathrm{surface}} - U_{\mathrm{spacecraft}}$, with $U_{\mathrm{spacecraft}}=\SI{0}{V}$ used as the reference because the attempted spacecraft-potential correction was not stable across the full archive.
+
+The result is a screened along-track archive. This study makes three contributions: it treats U-width identifiability as a reporting criterion, reports a quality-screened spacecraft-relative $U_{\mathrm{rel}}$ archive, and shows that spacecraft-potential correction and global voltage reconstruction are limited by observability.
+
+\section{Data and Methods}
+Each LP ER measurement provides electron flux as a function of energy and direction of measurement, along with the local magnetic-field direction \cite{Mitchell2024_LP_ER_3DELEFLUX}. We use the magnetic-field direction to express the measurements as flux versus energy and pitch angle, then group rows into 15-row sweeps over the measured energy levels. We treat each 15-row sweep as one fitted LP ER measurement. The surface voltage is inferred from the shape of that pitch-angle-resolved distribution rather than measured directly, following the LP ER loss-cone approach \cite{halekas2008}.
+
+For each sweep and energy bin, the fitter works with normalized flux as a function of pitch angle, denoted here by $J_{\mathrm{norm}}(E,\alpha)$. The normalization is
+\begin{equation}
+  J_{\mathrm{norm}}(E_i,\alpha_j)=
+  \frac{F_{\mathrm{raw}}(E_i,\alpha_j)}
+  {\left\langle F_{\mathrm{raw}}(E_i,\alpha)\right\rangle_{\alpha\in I_i}},
+\end{equation}
+where $I_i$ is the set of valid incident-side pitch-angle bins for energy $E_i$, and $\langle\cdot\rangle_{\alpha\in I_i}$ denotes an average over those bins.
+
+Throughout this paper, reported voltages are spacecraft-relative loss-cone voltage parameters. They should not be interpreted as absolute surface potentials unless an independent spacecraft-potential correction is available.
+
+\subsection{Spacecraft-potential estimation}
+We also attempted an explicit spacecraft-potential correction. Following the LP ER treatment of spacecraft charging by \citeauthor{halekas2008} (\citeyear{halekas2008}), the dayside correction first fits a $\kappa$ distribution to estimate the ambient spectrum, then inverts a photoemission current curve for a positive floating potential. The spectrum is then refit after shifting the energy axis by the inferred spacecraft potential. On the nightside, we instead solve a current-balance equation containing electron collection, ion collection, and secondary-electron-emission terms over a negative-voltage bracket. This correction path was attempted as part of the analysis but was not used for archive-wide reporting.
+
+This correction is physically relevant, but it was not stable enough for our archive-wide reporting purpose. In weak nightside regimes the current-balance curve can remain shallow over a broad voltage interval, leaving multiple spacecraft potentials consistent with the same measured spectrum. For that reason, the reported archive fixes $U_{\mathrm{spacecraft}}=\SI{0}{V}$ as the reference for spacecraft-relative $U_{\mathrm{rel}}$ rather than applying the attempted correction. This convention does not assert that the physical spacecraft potential is zero; it only defines the voltage scale reported by the loss-cone fit since an independently reliable spacecraft-potential correction is unavailable.
+
+\subsection{Loss-cone relation and the corrected-energy term}
+
+The physical core of the surface-potential fit is the adiabatic loss-cone relation used in LP ER work \cite{halekas2008}:
+\begin{equation}
+  \sin^2 \alpha_c(E) = \frac{B_s}{B_m}\left(1 + \frac{U_{\mathrm{surface}}}{E - U_{\mathrm{spacecraft}}}\right).
+  \label{eq:losscone-main}
+\end{equation}
+Here $\alpha_c(E)$ is the modeled loss-cone cutoff pitch angle, and $B_s/B_m$ denotes the spacecraft-to-mirror magnetic-field ratio used in the LP ER formulation.
+
+\subsection{Forward model}
+
+The forward model used for the reported voltage estimate is a baseline cone term plus a bounded high-pitch nuisance term:
+\begin{equation}
+  M(E,\alpha) = M_{\mathrm{cone}}(E,\alpha) + M_{\mathrm{beam}}(E,\alpha).
+\end{equation}
+
+The cone component is written as
+\begin{equation}
+  M_{\mathrm{cone}} = b + (1-b)\,H\!\left(180^\circ - \alpha_c(E) - \alpha\right),
+\end{equation}
+where $b$ is a small background level outside the cone and $H(\cdot)$ is the step function.
+
+The high-pitch term is a fixed-shape Gaussian in energy and pitch angle,
+\begin{equation}
+  M_{\mathrm{beam}} = A_b\,H(\Delta U)
+  \exp\!\left[-\frac{(E-\max(\Delta U,\sigma_E))^2}{2\sigma_E^2}\right]
+  \exp\!\left[-\frac{(\alpha-180^\circ)^2}{2\sigma_\alpha^2}\right],
+\end{equation}
+where $\Delta U=U_{\mathrm{spacecraft}}-U_{\mathrm{surface}}$. This absorbs compact high-pitch returning electron beams, while the cone boundary determines the spacecraft-relative voltage scale. The amplitude $A_b$ is fit within a restricted range, while $\sigma_E$ and $\sigma_\alpha$ are fixed.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{measurement_losscone_fit.png}
+  \caption[Representative LP ER sweep used to illustrate the loss-cone fit]{Representative LP ER sweep used to illustrate the loss-cone fit and to provide a qualitative check against the loss-cone morphology shown in Figure 5 of \protect\citeA{halekas2008}. Panels show raw observed flux, normalized observed flux, the refit forward model, and observed-minus-model residuals. The white curve marks the modeled loss-cone boundary.}
+  \label{fig:measurement-losscone}
+\end{figure}
+
+\subsection{Objective function and acceptance metric}
+
+For our analysis, we use the normalized masked misfit,
+\begin{equation}
+  Q_{\mathrm{mask}} = \frac{1}{\nu}
+  \sum_{(E,\alpha)} m(E,\alpha)\left[J_{\mathrm{norm}}(E,\alpha)-M(E,\alpha)\right]^2,
+\end{equation}
+with
+\begin{equation}
+  \nu = \max\left(N_{\mathrm{valid}}-3,\,1\right).
+\end{equation}
+Here $N_{\mathrm{valid}}$ is the number of masked bins contributing to $Q_{\mathrm{mask}}$. This statistic is normalized by an effective bin count, but it is not a formal variance-weighted reduced chi-square. We require at least five valid bins for the masked misfit to be interpreted; sweeps with fewer surviving bins are not reported.
+
+Let \(F_{\mathrm{scale}}\) be the maximum incident flux. The mask is
+\[
+  m(E,\alpha) =
+  \mathbf{1}(F_{\mathrm{raw}}>0)
+  \mathbf{1}\!\left(0.07<\frac{F_{\mathrm{raw}}}{F_{\mathrm{scale}}}<0.79\right)
+  \mathbf{1}(E\ge U_{\mathrm{spacecraft}}).
+\]
+
+The mask restricts the objective to bins that still carry informative reflected flux. We consider $Q_{\mathrm{mask}}>2.0$ a failed fit.
+
+\subsection{Optimization sequence and identifiability}
+
+For each sweep the parameter vector is
+\begin{equation}
+  \theta=(U_{\mathrm{surface}},\,B_s/B_m,\,A_b).
+\end{equation}
+
+We constrain the fitted parameters during optimization: $U_{\mathrm{surface}}\in[-2000,\,20]$ V, $B_s/B_m\in[0.3,\,1.1]$, and $A_b\in[0,\,5]$ in normalized-flux units. The nuisance-term widths are fixed at $\sigma_E=\SI{15}{eV}$ and $\sigma_\alpha=7.5^\circ$. These bounds encode the admissible instrument and model regime used for the reported fitting while keeping the high-pitch term from becoming an unrestricted absorber of model mismatch.
+
+The optimization runs in two stages:
+\begin{enumerate}
+  \item evaluate 400 Latin Hypercube samples across the bounded parameter space,
+  \item seed Differential Evolution (population 50, maximum 500 iterations) from the best LHS region and refine globally.
+\end{enumerate}
+
+The primary identifiability proxy used is the U-width extracted from the LHS stage:
+\begin{equation}
+  \mathcal{K}=\left\{k:Q_{\mathrm{mask},k}\le Q_{\mathrm{mask,min}} + 0.001\right\},
+\end{equation}
+\begin{equation}
+  \Delta U_{\mathrm{width}} = \max_{k\in\mathcal{K}} U_k - \min_{k\in\mathcal{K}} U_k.
+\end{equation}
+
+A sweep is treated as identifiable only when this width is at most \SI{200}{V}. The \SI{200}{V} gate is used as a reporting threshold rather than a formal uncertainty bound. Sensitivity tests over \SIrange{100}{300}{V} show that the retained fraction varies monotonically, but the central conclusion---that a large fraction of finite optimizer outputs are not tightly constrained in voltage---does not depend on the exact threshold.
+
+\subsection{AI tools disclosure}
+
+AI-assisted tools, including Claude and ChatGPT, were used for language editing, manuscript organization, and code generation. The tools were not used as authors and did not make final scientific judgments. All analyses, code, results, interpretations, and manuscript text were reviewed and approved by the authors, who are responsible for the content of the paper.
+
+\section{Results}
+
+The results show that LP ER spectra support a restricted set of voltage-related inferences. The clearest supported result is a quality-screened along-track $U_{\mathrm{rel}}$ estimate, with $U_{\mathrm{spacecraft}}=\SI{0}{V}$ used as the reporting reference.
+The evidence below follows three limits on that result: the U-width gate changes which fitted voltages are reportable, the spacecraft-potential estimate is not stable enough for archive-wide correction, and the orbital sampling geometry underconstrains global reconstruction.
+
+\subsection{Identifiability screening changes the reported along-track voltage distribution}
+
+The mission contains \num{380166} fitted LP ER measurements, of which \num{226774}, or 59.65\%, are identifiable. The identifiable-only median is \SI{-108}{V}, compared with \SI{-841}{V} for the non-identifiable subset. On the representative day 1998-08-11, the all-fit median is \SI{-1223}{V} while the identifiable-only median is \SI{-129.7}{V}. The identifiability gate therefore materially changes the reported voltage distribution, showing that finite optimizer output and constrained voltage inference are different populations.
+
+\begin{table}[tbp]
+  \centering
+  \begin{tabular}{@{}rrr@{}}
+    \toprule
+    U-width gate & Retained measurements & Retained fraction \\
+    \midrule
+    \SI{100}{V} & \num{193015} & 50.8\% \\
+    \SI{150}{V} & \num{216348} & 56.9\% \\
+    \SI{200}{V} & \num{226774} & 59.7\% \\
+    \SI{250}{V} & \num{257788} & 67.8\% \\
+    \SI{300}{V} & \num{279428} & 73.5\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{Sensitivity of the identifiable measurement fraction to the U-width reporting gate, holding the cached near-optimal-set definition fixed at $\Delta Q_{\mathrm{mask}}=0.001$. The adopted \SI{200}{V} gate lies above the median U-width of \SI{90.0}{V} but below the broad upper tail; 75\% of fitted measurements have U-widths below \SI{337.5}{V}.}
+  \label{tab:u-width-sensitivity}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{alongtrack_all_vs_identifiable_1998_08_11.png}
+  \caption{Effect of identifiability gating on fitted spacecraft-relative surface potential, $U_{\mathrm{rel}}$. Panel (a) shows a representative along-track day: on 1998-08-11 the all-fit distribution is dominated by extreme negative values, while the identifiable-only subset shifts to a much less negative median and removes much of the flat-objective contamination. Panel (b) summarizes the daily gate effect across the measurements: points are daily retained fraction versus median shift between all finite fits and identifiable-only fits, the orange curve and shaded band show the median and interquartile range in 5\% retained-fraction bins, and the outlined marker identifies 1998-08-11.}
+  \label{fig:alongtrack-identifiable-example}
+\end{figure}
+
+\section{Discussion and Limitations}
+
+The main failures were structural, where the measurement physics or sampling geometry left the quantities underconstrained.
+
+\subsection{Spacecraft-potential diagnostics are regime limited}
+
+Two explicit $U_{\mathrm{spacecraft}}$ estimators were implemented: JU-curve inversion with an energy-shifted $\kappa$ refit on the dayside, and current-balance root solving on the nightside. The dayside branch remained comparatively tractable because the JU inversion is monotonic and the typical positive spacecraft potentials are modest. These estimates demonstrate that spacecraft potential can be nonzero in favorable regimes, but they did not provide a stable mission-wide correction.
+
+In weak or low-density regimes, especially on the nightside, the spectra do not constrain the ambient plasma parameters tightly enough for the current-balance curve to retain strong curvature over the relevant voltage interval. In practice this produces repeated bracket expansion without a clean sign change, strong sensitivity to secondary-electron-yield assumptions, and large changes in the inferred root under small perturbations. Even when finite roots were returned, some outputs stabilized near values set by branch constants, floors, or numerical bounds rather than by a sharply observed spectral feature. That sensitivity, not just the missing-root rate, is what makes the spacecraft potential calculation unsuitable for a mission-wide survey.
+
+In April 1998 the dayside branch remains almost fully finite at 99.9\%, with median \SI{+16.0}{V}, while the nightside finite fraction falls to 74.3\% and the median drops to \SI{-61.7}{V}. Day-level collapse cases are sharper: the nightside finite fraction is 7.5\% on 1998-04-21 and 13.0\% on 1998-04-22. Across the archived day/night diagnostic summaries, dayside recovery is usually high, while nightside recovery is more variable and can fail by root bracketing.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}X@{}}
+    \toprule
+    Diagnostic & Branch & Count & Finite recovery & Median $U_{\mathrm{spacecraft}}$ & Failure signal \\
+    \midrule
+    Daily summaries & dayside & 95 days & 99.0\% weighted & \SI{+17.3}{V} & lowest daily finite fraction 70.3\% \\
+    Daily summaries & nightside & 58 days & 80.0\% weighted & \SI{-48.9}{V} & lowest daily finite fraction 7.5\% \\
+    April 1998 full-month cache & dayside & \num{271706} rows & 99.9\% & \SI{+16.0}{V} & mostly finite \\
+    April 1998 full-month cache & nightside & \num{173014} rows & 74.3\% & \SI{-61.7}{V} & low-information regime \\
+    1999-04-29 rerun & dayside & 598 spectra & 91.1\% & \SI{+44.3}{V} & 53 value-error failures \\
+    1999-04-29 rerun & nightside & 455 spectra & 87.9\% & \SI{-9.4}{V} & 55 unbracketed root failures \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Spacecraft-potential diagnostic recovery summaries. The diagnostic can return finite, nonzero spacecraft potentials in favorable regimes, especially on the dayside, but nightside recovery is less stable and includes low finite-recovery days and explicit unbracketed-root failures.}
+  \label{tab:spacecraft-potential-diagnostics}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{spacecraft_u_sc_examples_panel.png}
+  \caption{Recovered spacecraft-potential diagnostic outcomes from archived day/night summaries. Panel (a) shows three day-level examples; points mark the median recovered spacecraft potential for each illumination branch, vertical bars show the 10th--90th percentile range, and gray bars show the finite-recovery fraction. Panel (b) summarizes daily finite-recovery fractions from the archived full-month diagnostic summaries. The examples and archive summaries show that the diagnostic branch is usually well behaved on the dayside but can become sparse, unstable, or tied to imposed branch constants in low-information regimes.}
+  \label{fig:spacecraft-examples}
+\end{figure}
+
+The data therefore support a limited statement: spacecraft potential can be nonzero in favorable regimes, but is not a stable correction that can be applied uniformly. We consequently use $U_{\mathrm{spacecraft}}=\SI{0}{V}$ merely as part of the convention for spacecraft-relative voltage reference point.
+
+\subsection{Global temporal reconstruction is underconstrained by sampling geometry}
+
+The temporal systems we experimented with all attempted to infer a global field from measurements collected along narrow orbital tracks. In moon-fixed coordinates, Lunar Prospector samples only a limited longitude band on any given day.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{temporal_sampling_geometry_bandwidth_timeseries.png}
+  \caption{Sampling-geometry diagnostic for global reconstruction. Panel (a) shows one representative day selected because its robust folded-longitude width is closest to the archive median. Panel (b) shows the fraction of \SI{5}{\degree} folded-longitude bins occupied in daily, trailing 3-day, and trailing 7-day windows, where occupied bins contain at least five spectra. Panel (c) shows the archive-wide distribution of daily folded-longitude widths. Across 508 days, the daily band width ranges from \SI{9.1}{\degree} to \SI{33.8}{\degree}, with a median of \SI{14.9}{\degree}. This geometry leaves most longitudes unobserved within individual reconstruction windows.}
+  \label{fig:temporal-geometry}
+\end{figure}
+
+\subsubsection{Why global solves are weakly observed}
+
+The core issue can be written as a spherical-harmonic inverse problem,
+\begin{equation}
+  \Phi(\theta,\phi) = \sum_{\ell,m} a_{\ell m}\,Y_{\ell m}(\theta,\phi)
+\end{equation}
+but the design matrix only receives rows where Lunar Prospector sampled. Daily longitude coverage is narrow: across 508 days, the daily band width ranges from \SI{9.1}{\degree} to \SI{33.8}{\degree}, with a median of \SI{14.9}{\degree}. Coefficients controlling unsampled longitudes are therefore constrained mainly by basis behavior or regularization rather than by observations.
+The failure of the global reconstruction should therefore be interpreted as an observability result, not as evidence that the optimization machinery is inadequate. The LP orbital geometry leaves most longitude sectors unobserved within daily reconstruction windows, so temporal smoothing or basis regularization cannot replace missing measurements.
+
+% \begin{figure}[tbp]
+% \centering
+% \includegraphics[width=\textwidth]{temporal_cv_random_vs_temporal_holdout.png}
+% \caption{Recovered temporal-basis cross-validation. Random holdouts retain the same longitude distribution as training and therefore show modest apparent skill. Temporal holdouts move to unseen longitude bands and expose the lack of predictive skill for unsampled geometry.}
+% \label{fig:temporal-cv}
+% \end{figure}
+
+\FloatBarrier
+
+\subsection{Bottom line}
+
+Two central failures remain structural:
+\begin{enumerate}
+  \item Spacecraft potential remains underconstrained in large parts of the dataset, especially in weak nightside regimes.
+  \item Global temporal reconstruction is \emph{ill-posed} under LP sampling geometry.
+\end{enumerate}
+\section{Implications for Interpretation and Use}
+
+For landing, traversal, and site-screening, the relevant question is whether we can separate benign and severe charging environments. Quality-screening allows for comparatively lower-risk statistics over the sampled archive and supports coarse regional screening. However, the irretrievability of high-quality spacecraft potential estimates over the mission lifetime makes the potential measurement merely spacecraft-relative.
+
+For the resource-utilization motivation behind L-ESPG, this can support comparative screening of stronger versus weaker charging environments, but not estimation of harvestable power or site-specific electrostatic yield.
+
+\section{Conclusion}
+
+LP ER spectra can constrain lunar charging behavior, but only support a screened along-track estimate of spacecraft-relative potential $U_{\mathrm{rel}}$.
+
+The U-width diagnostic is central to that result. It separates finite optimizer outputs from spectra that actually constrain the voltage scale, and it materially changes the reported distribution of along-track potentials. The identifiable subset is therefore not just a cleaner version of the all-fits archive; it is the population on which quantitative interpretation should rest.
+
+The attempted spacecraft-potential correction is physically relevant but not reportable as a mission-wide field. Dayside diagnostics show that $U_{\mathrm{spacecraft}}$ can be nonzero in favorable regimes, while the full archive exposes regimes where the correction is not stably observed. For that reason, absolute surface-potential claims require an independently reliable spacecraft-potential measurement or constraint.
+
+Global temporal reconstruction is likewise unsupported by the LP sampling geometry. The spacecraft sampled narrow longitude bands on individual days, so temporal regularization and basis fitting can summarize observed structure but cannot supply information about unsampled longitudes.
+
+The practical use of the screened archive is therefore comparative screening: identifying stronger and weaker charging environments, prioritizing candidate regions for closer study, and guiding where future in-situ measurements would most improve the inference. This supports the environmental-context role that motivated the analysis, including for L-ESPG concepts.
+
+\appendix
+\section{Notation}
+
+\renewcommand{\arraystretch}{1.08}
+\begin{longtable}{@{}p{0.22\textwidth}p{0.72\textwidth}@{}}
+  \toprule
+  Symbol or term & Meaning \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Symbol or term & Meaning \\
+  \midrule
+  \endhead
+  $U_{\mathrm{surface}}$ & Surface-potential parameter in the loss-cone model.  \\
+  $U_{\mathrm{spacecraft}}$ & Floating potential of the Lunar Prospector spacecraft. \\
+  $U_{\mathrm{rel}}$ & Spacecraft-relative surface potential, defined as $U_{\mathrm{surface}} - U_{\mathrm{spacecraft}}$. Negative values indicate that the surface is more negative than the spacecraft. \\
+  $\Delta U$ & Spacecraft-minus-surface potential difference, defined here as $U_{\mathrm{spacecraft}} - U_{\mathrm{surface}} = -U_{\mathrm{rel}}$. \\
+  $B_s/B_m$ & Spacecraft-to-mirror magnetic-field ratio used in the adiabatic loss-cone relation; here the subscript $s$ denotes spacecraft and $m$ the surface mirror-point field. \\
+  $E$ & Measured electron energy in electron-volts. Potentials are reported in volts, so the electron charge factor is absorbed into the energy notation. \\
+  $J_{\mathrm{norm}}(E,\alpha)$ & Normalized electron flux used by the fitter as a function of energy and pitch angle. \\
+  $\alpha_c(E)$ & Modeled loss-cone cutoff pitch angle at energy $E$. \\
+  $M(E,\alpha)$ & Forward-model prediction for the normalized flux, composed of a cone term and a bounded high-pitch nuisance term. \\
+  $A_b$ & Amplitude of the bounded high-pitch nuisance term in the reported loss-cone fit; not a standalone beam-detection result. \\
+  $b$ & Small background level outside the loss cone in the forward model. \\
+  $\sigma_E,\ \sigma_\alpha$ & Fixed energy and pitch-angle widths of the high-pitch nuisance term, held at instrument scale rather than fit. \\
+  $Q_{\mathrm{mask}}$ & Normalized masked-misfit statistic used by the objective. It is a fit-quality statistic, not a formal variance-weighted reduced chi-square. \\
+  $N_{\mathrm{valid}}$ & Number of masked bins contributing to $Q_{\mathrm{mask}}$ for a sweep. \\
+  $\nu$ & Effective bin-count normalization in $Q_{\mathrm{mask}}$, $\max(N_{\mathrm{valid}}-3,\,1)$. \\
+  $\Delta U_{\mathrm{width}}$ & Empirical identifiability proxy defined as the width of near-optimal $U_{\mathrm{surface}}$ values from the Latin Hypercube phase. It is not a formal confidence interval. \\
+  LHS & Latin Hypercube Sampling used for the global first-pass exploration of parameter space. \\
+  DE & Differential Evolution refinement stage used after LHS seeding. \\
+  LP ER & Lunar Prospector Electron Reflectometer. \\
+  Quality flags & Fit-quality and identifiability metadata recorded with each reported estimate. \\
+  \bottomrule
+\end{longtable}
+
+\newpage
+\section{Reported-Analysis Parameters}
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}X@{}}
+    \toprule
+    Setting & Value & Notes \\
+    \midrule
+    Sweep size & 15 rows & One complete ER energy sweep is the basic unit fitted. \\
+    Latin Hypercube samples & 400 & Controls how well the global first pass resolves broad or multi-basin objective structure. \\
+    Differential Evolution population / maxiter & 50 / 500 & Sets the global refinement budget after LHS seeding. \\
+    $U_{\mathrm{surface}}$ bounds & \SIrange{-2000}{20}{V} & Encodes both extreme negative charging allowance and the practical positive-voltage detectability edge. \\
+    $B_s/B_m$ bounds & 0.3 to 1.1 & Prevents unrealistic magnetic-ratio excursions that otherwise create degenerate fits. \\
+    Nuisance amplitude bounds & 0.0 to 5.0 & Keeps compact high-pitch residual structure from dominating the voltage fit. \\
+    Nuisance width / pitch spread & \SI{15}{eV} / $7.5^\circ$ & Fixes the high-pitch component at an instrument-scale width rather than allowing runaway growth with $|U|$. \\
+    Masked-misfit limits & 0.07 to 0.79 & Defines which raw-flux bins count as informative reflected flux. \\
+    Masked-misfit minimum valid bins & 5 & Prevents $Q_{\mathrm{mask}}$ from being interpreted when too few informative bins survive masking. \\
+    Masked-misfit acceptance cutoff & 2.0 & Any fit worse than this is treated as invalid. \\
+    U-width delta / identifiable width & 0.001 / \SI{200}{V} & Defines the near-optimal set and the maximum width considered identifiable when reporting. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Settings used for the analysis.}
+  \label{tab:production-constants}
+\end{table}
+
+\section*{Acknowledgments}
+
+This work was supported by the Basic Research Project of the Korea Institute of Geoscience and Mineral Resources (KIGAM), ``Utilization of Lunar Gamma-Ray Spectrometer and Development of Core Technology for Lunar Resource Utilization'' (GP2023-001), funded by the Ministry of Science and ICT of Korea. The LP ER calibrated flux data were obtained from the NASA Planetary Data System. SPICE kernels were accessed through the NAIF/SPICE framework.
+
+\section*{Open Research Statement}
+
+The LP ER calibrated flux data used in this study are publicly available from the NASA Planetary Data System \cite{Mitchell2024_LP_ER_3DELEFLUX}. Geometric context was derived using SPICE kernels accessed through the NAIF/SPICE framework \cite{Acton1996_NAIF_SPICE} together with the SpiceyPy wrapper \cite{Annex2020_SpiceyPy}. Code availability: [Repository name] is archived at Zenodo (DOI: [to be inserted]). Derived data: The quality-screened along-track $U_{\mathrm{rel}}$ archive produced by this study is archived at Zenodo (DOI: [to be inserted]).
+
+\section*{Conflict of Interest}
+
+The authors declare there are no conflicts of interest for this manuscript.
+
+\bibliographystyle{apacite}
+\bibliography{refs}
+
+\end{document}

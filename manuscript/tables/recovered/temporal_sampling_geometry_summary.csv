@@ -1,0 +1,7 @@
+metric,value,source_file
+n_days,508,artifacts/plots/temporal_sampling/full_period_sampling.csv
+band_width_deg_min,9.100745,artifacts/plots/temporal_sampling/full_period_sampling.csv
+band_width_deg_median,14.904792,artifacts/plots/temporal_sampling/full_period_sampling.csv
+band_width_deg_max,33.749155,artifacts/plots/temporal_sampling/full_period_sampling.csv
+band_center_deg_min,0.039709,artifacts/plots/temporal_sampling/full_period_sampling.csv
+band_center_deg_max,179.571715,artifacts/plots/temporal_sampling/full_period_sampling.csv

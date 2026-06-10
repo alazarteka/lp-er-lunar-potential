@@ -1,0 +1,19 @@
+.DS_Store
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Local data package
+data-package/

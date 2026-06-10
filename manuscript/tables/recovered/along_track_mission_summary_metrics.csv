@@ -1,0 +1,16 @@
+metric,value
+rows_valid_potential_total,5571526.0
+rows_u_identifiable_total,3342291.0
+u_identifiable_fraction,0.5998878942681054
+median_identifiable_v,-108.96344757080078
+median_non_identifiable_v,-846.25
+delta_median_v,737.2865524291992
+global_q10_identifiable_only_v,-1772.4652099609375
+global_q10_mnar_bound_lo_v,-2000.0
+global_q10_mnar_bound_hi_v,-1209.452392578125
+global_q50_identifiable_only_v,-108.96344757080078
+global_q50_mnar_bound_lo_v,-1210.173828125
+global_q50_mnar_bound_hi_v,-18.663719177246094
+global_q90_identifiable_only_v,-2.1484375
+global_q90_mnar_bound_lo_v,-18.70533943176269
+global_q90_mnar_bound_hi_v,20.0

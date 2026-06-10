@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "lp-er-lunar-potential"
+type: software
+authors:
+  - family-names: Gemechu
+    given-names: Alazar Teka
+  - family-names: Kim
+    given-names: Hyun Jung
+repository-code: "https://github.com/alazarteka/lp-er-lunar-potential"
+version: "1.0.0"
+date-released: "2026-06-10"
+license: MIT
+abstract: "Manuscript source and figure-regeneration scripts for spacecraft-relative lunar surface potential inference from Lunar Prospector Electron Reflectometer observations."
